@@ -215,7 +215,11 @@ namespace BetterSongSearch.UI {
 			BSSFlowCoordinator.Close(true);
 			ReturnToBSS.returnTobss = PluginConfig.Instance.returnToBssFromSolo;
 
+#if BEAT_SABER_1453
+			BeatmapKey key = new BeatmapKey(level.levelID, GameplayType.BeatSaber, BeatmapCharacteristic.Standard, BeatmapDifficulty.Easy);
+#else
 			BeatmapKey key = new BeatmapKey(level.levelID, BeatmapCharacteristic.Standard, BeatmapDifficulty.Easy);
+#endif
 			var keys = level.GetBeatmapKeys();
 
 			// If this fails for some reason, eh whatever. This is just for preselecting a / the matching diff
