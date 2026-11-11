@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text;
 using UnityEngine;
 
 namespace BetterSongSearch.Configuration {
@@ -221,20 +222,47 @@ namespace BetterSongSearch.Configuration {
 			}
 		}
 
-		public static void Save(string name) {
-			if(!Directory.Exists(ConfigUtil.PresetDir))
+		public static bool Save(string name) {
+			string temporaryPath = null;
+			try {
+				name = string.Concat(name.Split(Path.GetInvalidFileNameChars())).Trim();
+				name = presets.Keys.FirstOrDefault(x => x.Equals(name, StringComparison.InvariantCultureIgnoreCase)) ?? name;
+				if(name.Length == 0)
+					name = "Unnamed";
+
+				var snapshot = FilterView.currentFilter.Clone();
+				string json = snapshot.Serialize();
+				string path = ConfigUtil.GetPresetPath(name);
 				Directory.CreateDirectory(ConfigUtil.PresetDir);
+				temporaryPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+				using(var stream = new FileStream(temporaryPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+				using(var writer = new StreamWriter(stream, new UTF8Encoding(false))) {
+					writer.Write(json);
+					writer.Flush();
+					stream.Flush(true);
+				}
 
-			name = string.Concat(name.Split(Path.GetInvalidFileNameChars())).Trim();
+				if(File.Exists(path))
+					File.Replace(temporaryPath, path, null);
+				else
+					File.Move(temporaryPath, path);
 
-			name = presets.Keys.FirstOrDefault(x => x.Equals(name, StringComparison.InvariantCultureIgnoreCase)) ?? name;
-
-			if(name.Length == 0)
-				name = "Unnamed";
-
-			presets[name] = FilterView.currentFilter.Clone();
-
-			File.WriteAllText(ConfigUtil.GetPresetPath(name), FilterView.currentFilter.Serialize());
+				presets[name] = snapshot;
+				return true;
+			} catch(Exception ex) {
+				Plugin.Log.Warn($"Failed to save Filter preset {name}");
+				Plugin.Log.Error(ex);
+				return false;
+			} finally {
+				if(temporaryPath != null) {
+					try {
+						File.Delete(temporaryPath);
+					} catch(Exception ex) {
+						Plugin.Log.Warn($"Failed to remove temporary Filter preset {Path.GetFileName(temporaryPath)}");
+						Plugin.Log.Error(ex);
+					}
+				}
+			}
 		}
 
 		public static void Delete(string name) {

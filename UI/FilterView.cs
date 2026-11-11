@@ -105,7 +105,7 @@ namespace BetterSongSearch.UI {
 		internal void ClearFilters() => SetFilter();
 
 		internal void SetFilter(FilterOptions filter = null) {
-			filter ??= new FilterOptions();
+			filter = filter?.Clone() ?? new FilterOptions();
 			foreach(var x in AccessTools.GetDeclaredProperties(typeof(FilterOptions))) {
 				if(!x.CanWrite || x.Name[0] == '_')
 					continue;

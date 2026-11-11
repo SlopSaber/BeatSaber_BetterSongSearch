@@ -62,8 +62,8 @@ namespace BetterSongSearch.UI.SplitViews {
 		}
 
 		void AddPreset() {
-			FilterPresets.Save(newPresetName.Text);
-			ReloadPresets();
+			if(FilterPresets.Save(newPresetName.Text))
+				ReloadPresets();
 		}
 
 		void LoadPreset() {
