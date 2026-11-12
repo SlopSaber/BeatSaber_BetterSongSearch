@@ -2,12 +2,12 @@
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
 
   <PropertyGroup>
-    <GameDirectory>D:\BSManager\BSInstances\1.45.3</GameDirectory>
+    <GameDirectory>D:\BSManager\BSInstances\1.46.0</GameDirectory>
     <TargetFramework>net48</TargetFramework>
     <OutputType>Library</OutputType>
     <LangVersion>10</LangVersion>
     <LegatoSourceVersion>1.45.1</LegatoSourceVersion>
-    <LegatoTargetVersion>1.45.3</LegatoTargetVersion>
+    <LegatoTargetVersion>1.46.0</LegatoTargetVersion>
     <LegatoReferenceRoot>$(GameDirectory)</LegatoReferenceRoot>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <RootNamespace>BetterSongSearch</RootNamespace>
@@ -196,4 +196,8 @@
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <Import Project="BSIPA.Layout.targets" Condition="Exists('$(GameDirectory)\IPA\Data\Managed\IPA.Loader.dll') OR Exists('$(BeatSaberDir)\IPA\Data\Managed\IPA.Loader.dll')" />
+
+  <ItemGroup Condition="'$(GameVersion)' == '1.46.0'">
+    <PackageReference Update="LegatoBS" Version="0.1.2-local.11" />
+  </ItemGroup>
 </Project>
