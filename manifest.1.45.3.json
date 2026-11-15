@@ -1,0 +1,14 @@
+{
+    "id": "BetterSongSearch",
+    "name": "BetterSongSearch",
+    "author": "Kinsi55",
+    "version": "0.8.2",
+    "description": "Search and download songs with a lot of filtering and sorting options and without frustration!",
+    "gameVersion": "1.45.3",
+    "dependsOn": {
+        "BSIPA": "^5.0.0",
+        "BeatSaberMarkupLanguage": "^1.12.0",
+        "SongDetailsCache": "^1.4.0",
+        "SongCore": "^3.14.13"
+    }
+}

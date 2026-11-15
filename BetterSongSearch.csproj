@@ -7,8 +7,11 @@
     <OutputType>Library</OutputType>
     <LangVersion>10</LangVersion>
     <LegatoSourceVersion>1.45.1</LegatoSourceVersion>
-    <LegatoTargetVersion>1.46.0</LegatoTargetVersion>
+    <LegatoTargetVersion Condition="'$(LegatoTargetVersion)' == '' AND '$(GameVersion)' != ''">$(GameVersion)</LegatoTargetVersion>
+    <LegatoTargetVersion Condition="'$(LegatoTargetVersion)' == ''">1.46.0</LegatoTargetVersion>
     <LegatoReferenceRoot>$(GameDirectory)</LegatoReferenceRoot>
+    <BssManifest Condition="'$(LegatoTargetVersion)' == '1.45.3'">manifest.1.45.3.json</BssManifest>
+    <BssManifest Condition="'$(BssManifest)' == ''">manifest.json</BssManifest>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <RootNamespace>BetterSongSearch</RootNamespace>
     <LocalRefsDir Condition="Exists('..\Refs')">..\Refs</LocalRefsDir>
@@ -23,7 +26,7 @@
     <RepositoryUrl></RepositoryUrl>
     <Description></Description>
     <Platforms>x64</Platforms>
-    <OutputPath>bin\</OutputPath>
+    <OutputPath>bin\$(LegatoTargetVersion)\$(Configuration)\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
@@ -39,7 +42,7 @@
 
   <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
     <DebugType>none</DebugType>
-    <OutputPath>bin\</OutputPath>
+    <OutputPath>bin\$(LegatoTargetVersion)\$(Configuration)\</OutputPath>
   </PropertyGroup>
 
   <PropertyGroup Condition="$(DefineConstants.Contains('CIBuild')) OR '$(NCrunch)' == '1'">
@@ -52,7 +55,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-local.10" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.12" PrivateAssets="all" />
     <Compile Remove="Util\MultithreadedBeatsaverDownloader.cs" />
   </ItemGroup>
 
@@ -174,7 +177,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="manifest.json" />
+    <EmbeddedResource Include="$(BssManifest)" LogicalName="BetterSongSearch.manifest.json" />
     <EmbeddedResource Include="UI\Views\DownloadHistory.bsml" />
     <EmbeddedResource Include="UI\Views\FilterView.bsml" />
     <EmbeddedResource Include="UI\Views\SongList.bsml" />
@@ -197,7 +200,4 @@
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <Import Project="BSIPA.Layout.targets" Condition="Exists('$(GameDirectory)\IPA\Data\Managed\IPA.Loader.dll') OR Exists('$(BeatSaberDir)\IPA\Data\Managed\IPA.Loader.dll')" />
 
-  <ItemGroup Condition="'$(GameVersion)' == '1.46.0'">
-    <PackageReference Update="LegatoBS" Version="0.1.2-local.11" />
-  </ItemGroup>
 </Project>
