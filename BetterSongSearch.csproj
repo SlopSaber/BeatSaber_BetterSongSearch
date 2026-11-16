@@ -57,7 +57,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-local.280" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.285" PrivateAssets="all" />
     <Compile Remove="Util\MultithreadedBeatsaverDownloader.cs" />
   </ItemGroup>
 
