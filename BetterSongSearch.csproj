@@ -4,6 +4,7 @@
   <PropertyGroup>
     <GameDirectory>D:\BSManager\BSInstances\1.46.0</GameDirectory>
     <TargetFramework>net48</TargetFramework>
+    <BSMTProjectType>BSIPA</BSMTProjectType>
     <OutputType>Library</OutputType>
     <LangVersion>10</LangVersion>
     <LegatoSourceVersion>1.45.1</LegatoSourceVersion>
@@ -13,6 +14,7 @@
     <BssManifest Condition="'$(LegatoTargetVersion)' == '1.45.3'">manifest.1.45.3.json</BssManifest>
     <BssManifest Condition="'$(BssManifest)' == ''">manifest.json</BssManifest>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <LegatoManifestFile>$(BssManifest)</LegatoManifestFile>
     <RootNamespace>BetterSongSearch</RootNamespace>
     <LocalRefsDir Condition="Exists('..\Refs')">..\Refs</LocalRefsDir>
     <BeatSaberDir>$(LocalRefsDir)</BeatSaberDir>
@@ -55,7 +57,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-local.12" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.280" PrivateAssets="all" />
     <Compile Remove="Util\MultithreadedBeatsaverDownloader.cs" />
   </ItemGroup>
 
@@ -111,9 +113,10 @@
     <Reference Include="BSML">
       <HintPath>$(GameDirectory)\Plugins\BSML.dll</HintPath>
     </Reference>
-    <Reference Include="DataModels">
+    <Reference Include="DataModels" Publicize="true">
       <HintPath>$(GameDirectory)\Beat Saber_Data\Managed\DataModels.dll</HintPath>
     </Reference>
+    <Reference Include="BeatSaber.Haptics" HintPath="$(GameDirectory)\Beat Saber_Data\Managed\BeatSaber.Haptics.dll" Private="false" />
     <Reference Include="HMLib">
       <HintPath>$(GameDirectory)\Beat Saber_Data\Managed\HMLib.dll</HintPath>
     </Reference>
@@ -145,7 +148,7 @@
     <Reference Include="System"></Reference>
     <Reference Include="System.Core"></Reference>
     <Reference Include="System.Data"></Reference>
-    <Reference Include="System.Data.DataSetExtensions"></Reference>
+    
     <Reference Include="System.IO.Compression" />
     <Reference Include="Unity.TextMeshPro">
       <HintPath>$(GameDirectory)\Beat Saber_Data\Managed\Unity.TextMeshPro.dll</HintPath>
@@ -188,16 +191,35 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="BeatSaberModdingTools.Tasks" Version="1.4.1">
+    <PackageReference Include="BeatSaberModdingTools.Tasks" Version="2.0.0-beta7">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.1">
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
+
+  <PropertyGroup>
+    <LegatoEnableNativeTypeAliases>true</LegatoEnableNativeTypeAliases>
+    <LegatoEnableNativeBeatmapAliases>true</LegatoEnableNativeBeatmapAliases>
+    <LegatoEnableNativeLevelAccess>true</LegatoEnableNativeLevelAccess>
+    <LegatoEnableLegacyTypeNames>true</LegatoEnableLegacyTypeNames>
+    <LegatoEnableBSML>true</LegatoEnableBSML>
+    <LegatoEnableTextWrapping>true</LegatoEnableTextWrapping>
+    <LegatoEnableAutoAdapters>false</LegatoEnableAutoAdapters>
+    <LegatoEnablePolyfills>false</LegatoEnablePolyfills>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LegatoEnableBsmlTableSources>true</LegatoEnableBsmlTableSources>
+    <LegatoEnableCoverLoading>true</LegatoEnableCoverLoading>
+    <LegatoEnableObjectDiscovery>true</LegatoEnableObjectDiscovery>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LegatoEnableWebRequests>true</LegatoEnableWebRequests>
+    <LegatoEnableSongCoreEvents>true</LegatoEnableSongCoreEvents>
+  </PropertyGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <Import Project="BSIPA.Layout.targets" Condition="Exists('$(GameDirectory)\IPA\Data\Managed\IPA.Loader.dll') OR Exists('$(BeatSaberDir)\IPA\Data\Managed\IPA.Loader.dll')" />
-
 </Project>

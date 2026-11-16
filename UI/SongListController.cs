@@ -17,7 +17,7 @@ using static BetterSongSearch.Util.SongSearchSong;
 namespace BetterSongSearch.UI {
 	[HotReload(RelativePathToLayout = @"Views\SongList.bsml")]
 	[ViewDefinition("BetterSongSearch.UI.Views.SongList.bsml")]
-	class SongListController : BSMLAutomaticViewController, TableView.IDataSource {
+	class SongListController : Legato.UI.BsmlTableDataSource {
 		static internal IList<SongSearchSong> filteredSongsList = null;
 		static internal IList<SongSearchSong> searchedSongsList = null;
 
@@ -184,9 +184,9 @@ namespace BetterSongSearch.UI {
 				_UpdateSearchedSongsList();
 		}
 
-		public float CellSize(int idx) => PluginConfig.Instance.smallerFontSize ? 11.66f : 14f;
-		public int NumberOfCells() => searchedSongsList?.Count ?? 0;
-		public TableCell CellForIdx(TableView tableView, int idx) => SongListTableData.GetCell(tableView).PopulateWithSongData(searchedSongsList[idx]);
+		protected override float CellHeight(int idx) => PluginConfig.Instance.smallerFontSize ? 11.66f : 14f;
+		public override int NumberOfCells() => searchedSongsList?.Count ?? 0;
+		public override TableCell CellForIdx(TableView tableView, int idx) => SongListTableData.GetCell(tableView).PopulateWithSongData(searchedSongsList[idx]);
 
 		BSMLParserParams multiDlParams = null;
 		[UIAction("ShowMultiDlModal")]

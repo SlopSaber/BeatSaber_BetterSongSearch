@@ -48,10 +48,10 @@ namespace BetterSongSearch.UI {
 				SetIsDownloaded(selectedSong.CheckIsDownloaded(), selectedSong.CheckIsDownloadable());
 
 			if(soloFreePlayFlowCoordinator == null)
-				soloFreePlayFlowCoordinator = FindFirstObjectByType<SoloFreePlayFlowCoordinator>();
+                soloFreePlayFlowCoordinator = Legato.Unity.ObjectDiscovery.FindFirstActive<SoloFreePlayFlowCoordinator>();
 
 			if(multiplayerLevelSelectionFlowCoordinator == null)
-				multiplayerLevelSelectionFlowCoordinator = FindFirstObjectByType<MultiplayerLevelSelectionFlowCoordinator>();
+                multiplayerLevelSelectionFlowCoordinator = Legato.Unity.ObjectDiscovery.FindFirstActive<MultiplayerLevelSelectionFlowCoordinator>();
 		}
 
 		static internal SongPreviewPlayer songPreviewPlayer { get; private set; } = null;
@@ -137,11 +137,11 @@ namespace BetterSongSearch.UI {
 			} else {
 				var h = song.GetCustomLevelIdString();
 
-				var level = SongCore.Loader.BeatmapLevelsModelSO.GetBeatmapLevel(h);
+				var level = Legato.Beatmaps.NativeLevelAccess.Preview(SongCore.Loader.BeatmapLevelsModelSO, h);
 				try {
-					if(level != null)
-						levelCollectionViewController?.SongPlayerCrossfadeToLevelAsync(level, token);
-					var cover = await SongCore.Loader.CustomLevels.Values.FirstOrDefault(x => x.levelID == h)?.previewMediaData.GetCoverSpriteAsync();
+                if(level != null && levelCollectionViewController != null)
+                        Legato.UI.NativeLevelSelection.PlayPreview(levelCollectionViewController, level, token);
+					var cover = await Legato.Beatmaps.LevelCover.Load(level);
 					if(!token.IsCancellationRequested && songAssetLoadCanceller == source && this != null)
 						coverImage.sprite = cover;
 				} catch { }
@@ -192,7 +192,16 @@ namespace BetterSongSearch.UI {
 		static readonly ConstructorInfo LevelSelectionFlowCoordinator_State = AccessTools.FirstConstructor(typeof(LevelSelectionFlowCoordinator.State), x => x.GetParameters().Length == 4);
 
 		[UIAction("Play")] void _Play() => PlaySong();
-		internal void PlaySong(SongSearchSong songToPlay = null) {
+		internal async void PlaySong(SongSearchSong songToPlay = null) {
+            try { await PlaySongAsync(songToPlay); }
+            catch (System.OperationCanceledException) { }
+            catch (System.Exception error) {
+                Plugin.Log.Error(error);
+                if (this != null && playButton != null) playButton.interactable = true;
+            }
+        }
+
+        private async Task PlaySongAsync(SongSearchSong songToPlay) {
 			if(songToPlay == null)
 				songToPlay = selectedSong;
 
@@ -207,40 +216,33 @@ namespace BetterSongSearch.UI {
 
 			playButton.interactable = false;
 
-			var level = SongCore.Loader.BeatmapLevelsModelSO.GetBeatmapLevel(songToPlay.GetCustomLevelIdString());
-
-			if(level == null)
+			var token = BSSFlowCoordinator.closeCancelSource.Token;
+			BeatmapLevel level;
+			try {
+				level = await Legato.Beatmaps.NativeLevelAccess.Load(SongCore.Loader.BeatmapLevelsModelSO, songToPlay.GetCustomLevelIdString(), token);
+			} catch (System.OperationCanceledException) { return; }
+			catch (System.Exception error) {
+				Plugin.Log.Error(error);
+				if (playButton != null) playButton.interactable = true;
 				return;
-
+			}
+			if (token.IsCancellationRequested || this == null) return;
+            if (level == null) { playButton.interactable = true; return; }
+			var keys = Legato.Beatmaps.NativeLevelAccess.LoadedKeys(level).ToArray();
+			if (keys.Length == 0) { playButton.interactable = true; return; }
+			BeatmapKey key = keys.FirstOrDefault(candidate => candidate.difficulty == BeatmapDifficulty.Easy &&
+				Legato.Beatmaps.NativeLevelAccess.SerializedName(Legato.Beatmaps.NativeKeyValues.Characteristic(candidate)) == "Standard");
+			var passing = songToPlay.GetFirstPassingDifficulty();
+			if (passing != null) {
+				var target = passing.detailsDiff;
+				var characteristic = target.characteristic.ToString().Replace("ThreeSixty", "360").Replace("Ninety", "90");
+				key = keys.FirstOrDefault(candidate => candidate.difficulty == (BeatmapDifficulty)target.difficulty &&
+					Legato.Beatmaps.NativeLevelAccess.SerializedName(Legato.Beatmaps.NativeKeyValues.Characteristic(candidate)) == characteristic);
+			}
+			if (!Legato.Beatmaps.NativeKeyValues.IsValid(key)) key = keys[0];
 			BSSFlowCoordinator.Close(true);
 			ReturnToBSS.returnTobss = PluginConfig.Instance.returnToBssFromSolo;
-
-			BeatmapKey key = Legato.BeatmapKeyFactory.Create(level.levelID, BeatmapCharacteristic.Standard, BeatmapDifficulty.Easy);
-			var keys = level.GetBeatmapKeys();
-
-			// If this fails for some reason, eh whatever. This is just for preselecting a / the matching diff
-			if(songToPlay.GetFirstPassingDifficulty() != null) {
-				try {
-					var ddiff = songToPlay.GetFirstPassingDifficulty().detailsDiff;
-
-					var targetChar = ddiff.characteristic.ToString().Replace("ThreeSixty", "360").Replace("Ninety", "90");
-
-					key = keys.FirstOrDefault(x =>
-						x.difficulty == (BeatmapDifficulty)ddiff.difficulty &&
-						x.characteristic.SerializedName() == targetChar
-					);
-				} catch { }
-			}
-
-			if(string.IsNullOrEmpty(key.levelId))
-				key = level.GetBeatmapKeys().First();
-
-			var x = new LevelSelectionFlowCoordinator.State(
-				LevelCategory.All, 
-				SongCore.Loader.CustomLevelsPack, 
-				in key, 
-				level
-			);
+			var x = Legato.UI.NativeLevelSelection.State(LevelCategory.All, SongCore.Loader.CustomLevelsPack, key, level);
 
 			multiplayerLevelSelectionFlowCoordinator.Setup(x);
 			soloFreePlayFlowCoordinator.Setup(x);

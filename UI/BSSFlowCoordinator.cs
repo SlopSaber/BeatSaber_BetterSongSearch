@@ -51,9 +51,9 @@ namespace BetterSongSearch.UI {
 					_songsWithScores ??= new Dictionary<string, Dictionary<string, float>>();
 					songsWithScoresShouldProbablyUpdate = false;
 
-					foreach(var x in playerDataModel.playerData.levelsStatsData) {
-						var lid = x.Key.levelId;
-						if(!x.Value.validScore || x.Value.highScore == 0 || lid.Length < 13 + 40 || !lid.StartsWith(CustomLevelLoader.kCustomLevelPrefixId, StringComparison.Ordinal))
+					foreach(var x in Legato.Gameplay.RecordedLevelScore.All(playerDataModel.playerData)) {
+						var lid = x.LevelId;
+						if(!x.Valid || x.HighScore == 0 || lid.Length < 13 + 40 || !lid.StartsWith(CustomLevelLoader.kCustomLevelPrefixId, StringComparison.Ordinal))
 							continue;
 
 						var sh = lid.Substring(13, 40);
@@ -65,7 +65,7 @@ namespace BetterSongSearch.UI {
 								continue;
 						} catch { continue; }
 
-						if(!song.GetDifficulty(out var diff, (SongDetailsCache.Structs.MapDifficulty)x.Key.difficulty))
+						if(!song.GetDifficulty(out var diff, (SongDetailsCache.Structs.MapDifficulty)x.Difficulty))
 							continue;
 
 						if(!_songsWithScores.TryGetValue(sh, out var h))
@@ -77,7 +77,7 @@ namespace BetterSongSearch.UI {
 						 */
 						//var maxScore = ScoreModel.MaxRawScoreForNumberOfNotes((int)diff.notes);
 						//h[$"{x.beatmapCharacteristic.serializedName}_{x.difficulty}"] = (x.highScore * 100f) / maxScore;
-				h[$"{x.Key.characteristic.SerializedName()}_{x.Key.difficulty}"] = 0;
+				h[$"{x.Characteristic}_{x.Difficulty}"] = 0;
 					}
 				}
 
@@ -93,7 +93,7 @@ namespace BetterSongSearch.UI {
 
 			assetLoader ??= new SongAssetAsyncLoader();
 
-			playerDataModel ??= XD.FunnyMono(playerDataModel) ?? UnityEngine.Object.FindFirstObjectByType<PlayerDataModel>();
+			playerDataModel ??= XD.FunnyMono(playerDataModel) ?? Legato.Unity.ObjectDiscovery.FindFirstActive<PlayerDataModel>();
 
 			static async Task DataUpdated() {
 				var revision = Interlocked.Increment(ref datasetRevision);

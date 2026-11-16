@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 
+namespace BetterSongSearch.Util {
 public class SharedCoroutineStarter : MonoBehaviour {
 	public static MonoBehaviour instance;
 
@@ -10,4 +11,5 @@ public class SharedCoroutineStarter : MonoBehaviour {
 	void Awake() {
 		GameObject.DontDestroyOnLoad(gameObject);
 	}
+}
 }

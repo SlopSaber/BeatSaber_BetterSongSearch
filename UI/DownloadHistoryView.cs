@@ -15,7 +15,7 @@ using UnityEngine.UI;
 namespace BetterSongSearch.UI {
 	[HotReload(RelativePathToLayout = @"Views\DownloadHistory.bsml")]
 	[ViewDefinition("BetterSongSearch.UI.Views.DownloadHistory.bsml")]
-	class DownloadHistoryView : BSMLAutomaticViewController, TableView.IDataSource {
+	class DownloadHistoryView : Legato.UI.BsmlTableDataSource {
 		[UIComponent("scrollBarContainer")] private VerticalLayoutGroup _scrollBarContainer = null;
 		[UIComponent("downloadList")] CustomListTableData downloadHistoryData = null;
 		TableView downloadHistoryTable => downloadHistoryData?.TableView;
@@ -154,10 +154,10 @@ namespace BetterSongSearch.UI {
 			BSMLStuff.GetScrollbarForTable(downloadHistoryData.gameObject, _scrollBarContainer.transform);
 		}
 
-		public float CellSize(int idx) => 8.05f;
-		public int NumberOfCells() => downloadList?.Count ?? 0;
+		protected override float CellHeight(int idx) => 8.05f;
+		public override int NumberOfCells() => downloadList?.Count ?? 0;
 
-		public TableCell CellForIdx(TableView tableView, int idx) => DownloadListTableData.GetCell(tableView).PopulateWithSongData(downloadListSorted[idx]);
+		public override TableCell CellForIdx(TableView tableView, int idx) => DownloadListTableData.GetCell(tableView).PopulateWithSongData(downloadListSorted[idx]);
 
 		public class DownloadHistoryEntry {
 			[Flags]

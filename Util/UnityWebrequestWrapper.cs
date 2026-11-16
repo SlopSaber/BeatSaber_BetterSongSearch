@@ -49,7 +49,7 @@ namespace BetterSongSearch.Util {
 					timeouter.Restart();
 				}
 
-				return www.isDone && www.result == UnityWebRequest.Result.Success;
+                return www.isDone && Legato.Unity.RequestStatus.Succeeded(www);
 			} finally {
 				if(www != null && uwr == null)
 					www.Dispose();
