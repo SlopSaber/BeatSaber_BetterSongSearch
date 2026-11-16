@@ -1,4 +1,4 @@
-﻿using BetterSongSearch.UI.SplitViews;
+using BetterSongSearch.UI.SplitViews;
 using HarmonyLib;
 using BetterSongSearch.Util;
 using IPA;
@@ -32,7 +32,7 @@ namespace BetterSongSearch {
 
 		public void MainMenuInit() {
 			UI.Manager.Init();
-			SharedCoroutineStarter.Init();
+			BetterSongSearch.Util.SharedCoroutineStarter.Init();
 		}
 
 		[OnExit]

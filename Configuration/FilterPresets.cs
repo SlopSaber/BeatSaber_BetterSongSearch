@@ -1,4 +1,4 @@
-﻿using BeatSaberMarkupLanguage.Attributes;
+using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.Components.Settings;
 using BetterSongSearch.UI;
 using BetterSongSearch.Util;
@@ -156,7 +156,7 @@ namespace BetterSongSearch.Configuration {
 		[UIAction("ShowGenrePicker")]
 		void ShowGenrePicker() => filterView.ShowGenrePicker();
 
-		[UIAction("UpdateData")] public static void UpdateData(object _ = null) => SharedCoroutineStarter.instance.StartCoroutine(FilterView.limitedUpdateData.CallNextFrame());
+		[UIAction("UpdateData")] public static void UpdateData(object _ = null) => BetterSongSearch.Util.SharedCoroutineStarter.instance.StartCoroutine(FilterView.limitedUpdateData.CallNextFrame());
 
 		[UIValue("difficulties")] public static readonly List<object> difficulties = Enum.GetNames(typeof(MapDifficulty)).Prepend("Any").ToList<object>();
 		[UIValue("characteristics")] public static readonly List<object> characteristics = Enum.GetNames(typeof(MapCharacteristic)).Prepend("Any").ToList<object>();

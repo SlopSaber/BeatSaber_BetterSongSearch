@@ -1,4 +1,4 @@
-﻿using BeatSaberMarkupLanguage.Attributes;
+using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.Components;
 using BeatSaberMarkupLanguage.ViewControllers;
 using BetterSongSearch.UI.CustomLists;
@@ -140,7 +140,7 @@ namespace BetterSongSearch.UI {
 
 		public void RefreshTable(bool fullReload = true) {
 			downloadListSorted = downloadList.OrderBy(x => x.orderValue).ToArray();
-			SharedCoroutineStarter.instance.StartCoroutine(limitedFullTableReload.Call());
+			BetterSongSearch.Util.SharedCoroutineStarter.instance.StartCoroutine(limitedFullTableReload.Call());
 		}
 
 
