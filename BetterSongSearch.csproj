@@ -57,7 +57,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-local.302" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.19" PrivateAssets="all" />
     <Compile Remove="Util\MultithreadedBeatsaverDownloader.cs" />
   </ItemGroup>
 
@@ -90,6 +90,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Reference Include="Interactable" HintPath="$(GameDirectory)\Beat Saber_Data\Managed\Interactable.dll" Private="false"
+               Condition="Exists('$(GameDirectory)\Beat Saber_Data\Managed\Interactable.dll')" />
     <Reference Include="0Harmony">
       <HintPath>$(GameDirectory)\Libs\0Harmony.dll</HintPath>
     </Reference>
