@@ -11,13 +11,15 @@ using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+#if !LEGATO_BEFORE_MULTIPLAYER
 using static SelectLevelCategoryViewController;
+#endif
 
 namespace BetterSongSearch.UI {
 	class SelectedSongView : MonoBehaviour {
 		internal SongSearchSong selectedSong = null;
 
-		[UIComponent("coverLoading")] ImageView coverLoading = null;
+		[UIObject("coverLoading")] GameObject coverLoading = null;
 		[UIComponent("coverImage")] internal readonly Image coverImage = null;
 		[UIComponent("selectedSongAuthor")] TextMeshProUGUI selectedSongAuthor = null;
 		[UIComponent("selectedSongName")] TextMeshProUGUI selectedSongName = null;
@@ -37,7 +39,7 @@ namespace BetterSongSearch.UI {
 		void ShowCoverLoader(bool show) {
 			if(show)
 				coverImage.sprite = SongCore.Loader.defaultCoverImage;
-			coverLoading.gameObject.SetActive(show);
+			coverLoading.SetActive(show);
 		}
 
 		void OnEnable() {
@@ -47,11 +49,13 @@ namespace BetterSongSearch.UI {
 			if(selectedSong != null)
 				SetIsDownloaded(selectedSong.CheckIsDownloaded(), selectedSong.CheckIsDownloadable());
 
+#if !LEGATO_BEFORE_MULTIPLAYER
 			if(soloFreePlayFlowCoordinator == null)
                 soloFreePlayFlowCoordinator = Legato.Unity.ObjectDiscovery.FindFirstActive<SoloFreePlayFlowCoordinator>();
 
 			if(multiplayerLevelSelectionFlowCoordinator == null)
                 multiplayerLevelSelectionFlowCoordinator = Legato.Unity.ObjectDiscovery.FindFirstActive<MultiplayerLevelSelectionFlowCoordinator>();
+#endif
 		}
 
 		static internal SongPreviewPlayer songPreviewPlayer { get; private set; } = null;
@@ -98,7 +102,7 @@ namespace BetterSongSearch.UI {
 				var tb = BSSFlowCoordinator.songListView.songList;
 
 				if(idx != -1) {
-					tb.ScrollToCellWithIdx(idx, TableView.ScrollPositionType.Center, false);
+					BSMLStuff.ScrollToRow(tb, idx, center: true);
 					tb.SelectCellWithIdx(idx);
 				} else {
 					tb.ClearSelection();
@@ -131,7 +135,11 @@ namespace BetterSongSearch.UI {
 					try {
 						var preview = await previewTask;
 						if(preview != null && !token.IsCancellationRequested && songAssetLoadCanceller == source && this != null)
+#if LEGATO_BEFORE_MULTIPLAYER
+							XD.FunnyMono(songPreviewPlayer)?.CrossfadeTo(preview, 0f, preview.length);
+#else
 							XD.FunnyMono(songPreviewPlayer)?.CrossfadeTo(preview, -5f, 0, preview.length, null);
+#endif
 					} catch { }
 				} catch { }
 			} else {
@@ -187,9 +195,10 @@ namespace BetterSongSearch.UI {
 			songToPlayAfterLoading = null;
 		}
 
+#if !LEGATO_BEFORE_MULTIPLAYER
 		SoloFreePlayFlowCoordinator soloFreePlayFlowCoordinator;
 		MultiplayerLevelSelectionFlowCoordinator multiplayerLevelSelectionFlowCoordinator;
-		static readonly ConstructorInfo LevelSelectionFlowCoordinator_State = AccessTools.FirstConstructor(typeof(LevelSelectionFlowCoordinator.State), x => x.GetParameters().Length == 4);
+#endif
 
 		[UIAction("Play")] void _Play() => PlaySong();
 		internal async void PlaySong(SongSearchSong songToPlay = null) {
@@ -204,6 +213,8 @@ namespace BetterSongSearch.UI {
         private async Task PlaySongAsync(SongSearchSong songToPlay) {
 			if(songToPlay == null)
 				songToPlay = selectedSong;
+			if(songToPlay == null || Manager.playSongCallback == null)
+				return;
 
 			if(BSSFlowCoordinator.ConfirmCancelOfPending(() => PlaySong(songToPlay)))
 				return;
@@ -240,6 +251,14 @@ namespace BetterSongSearch.UI {
 					Legato.Beatmaps.NativeLevelAccess.SerializedName(Legato.Beatmaps.NativeKeyValues.Characteristic(candidate)) == characteristic);
 			}
 			if (!Legato.Beatmaps.NativeKeyValues.IsValid(key)) key = keys[0];
+#if LEGATO_BEFORE_MULTIPLAYER
+			var play = Manager.playSongCallback;
+			BSSFlowCoordinator.Close(true, onClosed: () => {
+				LegacySearchSelection.Prepare(level, key);
+				ReturnToBSS.returnTobss = PluginConfig.Instance.returnToBssFromSolo;
+				play(level, key);
+			});
+#else
 			BSSFlowCoordinator.Close(true);
 			ReturnToBSS.returnTobss = PluginConfig.Instance.returnToBssFromSolo;
 			var x = Legato.UI.NativeLevelSelection.State(LevelCategory.All, SongCore.Loader.CustomLevelsPack, key, level);
@@ -248,6 +267,7 @@ namespace BetterSongSearch.UI {
 			soloFreePlayFlowCoordinator.Setup(x);
 
 			Manager.playSongCallback(level, key);
+#endif
 		}
 
 		[UIAction("Download")]

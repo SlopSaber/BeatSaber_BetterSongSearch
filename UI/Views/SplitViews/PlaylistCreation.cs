@@ -20,10 +20,12 @@ namespace BetterSongSearch.UI.SplitViews {
 
 		[UIParams] readonly BSMLParserParams parserParams = null;
 
+#if !LEGATO_BEFORE_MULTIPLAYER
 		[UIAction("#post-parse")]
 		void Parsed() {
 			playlistName.ModalKeyboard.ModalView._animateParentCanvas = false;
 		}
+#endif
 
 		internal static string nameToUseOnNextOpen = "h";
 		static bool clearExisting = true;
@@ -83,7 +85,7 @@ namespace BetterSongSearch.UI.SplitViews {
 					plist.Clear();
 
 				plist.SetCustomData("BetterSongSearchFilter", FilterView.currentFilter.Serialize(Newtonsoft.Json.Formatting.None));
-				plist.SetCustomData("BetterSongSearchSearchTerm", BSSFlowCoordinator.songListView.songSearchInput.text);
+				plist.SetCustomData("BetterSongSearchSearchTerm", BSSFlowCoordinator.songListView.SearchText);
 				plist.SetCustomData("BetterSongSearchSort", SongListController.selectedSortMode);
 				// PlaylistLib duplicate check is O(n^2) - Not gud enough for batch-adding with thousands of entries, so we roll out own
 				plist.AllowDuplicates = true;

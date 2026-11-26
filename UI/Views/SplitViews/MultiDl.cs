@@ -1,5 +1,6 @@
 ﻿using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.Components.Settings;
+using BetterSongSearch.Util;
 
 namespace BetterSongSearch.UI.SplitViews {
 	class MultiDl {
@@ -9,7 +10,7 @@ namespace BetterSongSearch.UI.SplitViews {
 		[UIComponent("multiDlCountSlider")] readonly SliderSetting multiDlCountSlider = null;
 		[UIAction("StartMultiDownload")]
 		void StartMultiDownload() {
-			for(int i = BSSFlowCoordinator.songListView.songList.GetVisibleCellsIdRange().Item1, downloaded = 0; i < SongListController.searchedSongsList.Count; i++) {
+			for(int i = BSMLStuff.FirstVisibleRow(BSSFlowCoordinator.songListView.songList), downloaded = 0; i < SongListController.searchedSongsList.Count; i++) {
 				if(SongListController.searchedSongsList[i].CheckIsDownloaded() || !SongListController.searchedSongsList[i].CheckIsDownloadable())
 					continue;
 

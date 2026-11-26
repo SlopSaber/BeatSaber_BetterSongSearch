@@ -57,7 +57,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.19" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.19" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' != '1.11.1'" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.146" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '1.11.1'" />
     <Compile Remove="Util\MultithreadedBeatsaverDownloader.cs" />
   </ItemGroup>
 
@@ -98,7 +99,7 @@
     <Reference Include="BeatmapCore">
       <HintPath>$(GameDirectory)\Beat Saber_Data\Managed\BeatmapCore.dll</HintPath>
     </Reference>
-    <Reference Include="BeatSaber.ViewSystem" Publicize="true">
+    <Reference Include="BeatSaber.ViewSystem" Publicize="true" Condition="Exists('$(GameDirectory)\Beat Saber_Data\Managed\BeatSaber.ViewSystem.dll')">
       <HintPath>$(GameDirectory)\Beat Saber_Data\Managed\BeatSaber.ViewSystem.dll</HintPath>
     </Reference>
     <Reference Include="BeatSaberPlaylistsLib">
@@ -186,6 +187,7 @@
     <EmbeddedResource Include="UI\Views\DownloadHistory.bsml" />
     <EmbeddedResource Include="UI\Views\FilterView.bsml" />
     <EmbeddedResource Include="UI\Views\SongList.bsml" />
+    <EmbeddedResource Include="UI\Views\LegacySearchInput.bsml" Condition="'$(LegatoTargetVersion)' == '1.11.1'" />
   </ItemGroup>
 
   <ItemGroup>

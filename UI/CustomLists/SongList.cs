@@ -108,7 +108,7 @@ namespace BetterSongSearch.UI.CustomLists {
 		public override void HighlightDidChange(TransitionType transitionType) => RefreshBgState();
 
 
-		[UIComponent("bgContainer")] ImageView bg = null;
+		[UIComponent("bgContainer")] UnityEngine.UI.Graphic bg = null;
 
 		void RefreshBgState() {
 			bg.color = new Color(0, 0, 0, selected ? 0.8f : highlighted ? 0.6f : 0.45f);

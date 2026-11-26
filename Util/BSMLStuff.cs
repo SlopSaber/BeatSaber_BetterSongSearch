@@ -1,17 +1,46 @@
 ﻿using BeatSaberMarkupLanguage;
 using BeatSaberMarkupLanguage.Parser;
 using HMUI;
+using System;
 using System.Collections;
 using System.Linq;
 using System.Reflection;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+#if LEGATO_BEFORE_MULTIPLAYER
+using ScrollPosition = HMUI.TableViewScroller.ScrollPositionType;
+#else
+using ScrollPosition = HMUI.TableView.ScrollPositionType;
+#endif
 
 namespace BetterSongSearch.Util {
 	static class BSMLStuff {
+		public const bool NativeScrollbar =
+#if LEGATO_BEFORE_MULTIPLAYER
+			true;
+#else
+			false;
+#endif
+
+		public static int FirstVisibleRow(TableView table) =>
+#if LEGATO_BEFORE_MULTIPLAYER
+			table?.visibleCells.Select(cell => cell.idx).DefaultIfEmpty(0).Min() ?? 0;
+#else
+			table?.GetVisibleCellsIdRange().Item1 ?? 0;
+#endif
+
+		public static void ScrollToRow(TableView table, int row, bool center = false) {
+			if(table == null || table.numberOfCells == 0)
+				return;
+
+			row = Math.Max(0, Math.Min(row, table.numberOfCells - 1));
+			table.ScrollToCellWithIdx(row, center ? ScrollPosition.Center : ScrollPosition.Beginning, false);
+		}
+
 		public static IEnumerator MergeSliders(GameObject container, bool constrictValuesMinMax = true) {
 			yield return null;
-			foreach(var x in container.GetComponentsInChildren<CurvedTextMeshPro>().Where(x => x.text == "MERGE_TO_PREV")) {
+			foreach(var x in container.GetComponentsInChildren<TextMeshProUGUI>().Where(x => x.text == "MERGE_TO_PREV")) {
 				yield return new WaitForEndOfFrame();
 				var ourContainer = x.transform.parent;
 				var prevContainer = ourContainer.parent.GetChild(ourContainer.GetSiblingIndex() - 1);
@@ -67,6 +96,7 @@ namespace BetterSongSearch.Util {
 			return pparams = BSMLParser.Instance.Parse(Utilities.GetResourceContent(Assembly.GetExecutingAssembly(), $"BetterSongSearch.UI.Views.SplitViews.{viewName}.bsml"), targetGameObject, host);
 		}
 
+#if !LEGATO_BEFORE_MULTIPLAYER
 		static GameObject scrollBar = null;
 
 		public static GameObject GetScrollbarForTable(GameObject table, Transform targetContainer) {
@@ -121,5 +151,6 @@ namespace BetterSongSearch.Util {
 				sv._verticalScrollIndicator.RefreshHandle();
 			}
 		}
+#endif
 	}
 }

@@ -16,8 +16,11 @@ namespace BetterSongSearch.UI {
 	[HotReload(RelativePathToLayout = @"Views\DownloadHistory.bsml")]
 	[ViewDefinition("BetterSongSearch.UI.Views.DownloadHistory.bsml")]
 	class DownloadHistoryView : Legato.UI.BsmlTableDataSource {
+#if !LEGATO_BEFORE_MULTIPLAYER
 		[UIComponent("scrollBarContainer")] private VerticalLayoutGroup _scrollBarContainer = null;
+#endif
 		[UIComponent("downloadList")] CustomListTableData downloadHistoryData = null;
+		[UIValue("native-scrollbar")] static string NativeScrollbar => BSMLStuff.NativeScrollbar ? "true" : "false";
 		TableView downloadHistoryTable => downloadHistoryData?.TableView;
 		public readonly List<DownloadHistoryEntry> downloadList = new List<DownloadHistoryEntry>();
 		DownloadHistoryEntry[] downloadListSorted = null;
@@ -38,7 +41,7 @@ namespace BetterSongSearch.UI {
 			if(existingDLHistoryEntry == null) {
 				//var newPos = downloadList.FindLastIndex(x => x.status > DownloadHistoryEntry.DownloadStatus.Queued);
 				downloadList.Add(new DownloadHistoryEntry(song));
-				downloadHistoryTable.ScrollToCellWithIdx(0, TableView.ScrollPositionType.Beginning, false);
+				BSMLStuff.ScrollToRow(downloadHistoryTable, 0);
 			} else {
 				existingDLHistoryEntry.status = DownloadHistoryEntry.DownloadStatus.Queued;
 			}
@@ -48,7 +51,11 @@ namespace BetterSongSearch.UI {
 			return true;
 		}
 
-		void SelectSong(TableView _, int idx) {
+		[UIAction("SelectSong")]
+		void SelectSong(TableView table, int idx) {
+#if LEGATO_BEFORE_MULTIPLAYER
+			table.ClearSelection();
+#endif
 			if(BSSFlowCoordinator.songDetails.songs.FindByMapId(downloadListSorted[idx].key, out var song)) {
 				BSSFlowCoordinator.songListView.selectedSongView.SetSelectedSong(BSSFlowCoordinator.songsList[song.index]);
 				BSSFlowCoordinator.songListView.songList.ClearSelection();
@@ -147,11 +154,13 @@ namespace BetterSongSearch.UI {
 		[UIAction("#post-parse")]
 		void Parsed() {
 			limitedFullTableReload = new RatelimitCoroutine(downloadHistoryTable.ReloadData, 0.1f);
+#if LEGATO_BEFORE_MULTIPLAYER
+			downloadHistoryTable.dataSource = this;
+#else
 			downloadHistoryTable.SetDataSource(this, false);
-
 			downloadHistoryTable._canSelectSelectedCell = true;
-
 			BSMLStuff.GetScrollbarForTable(downloadHistoryData.gameObject, _scrollBarContainer.transform);
+#endif
 		}
 
 		protected override float CellHeight(int idx) => 8.05f;

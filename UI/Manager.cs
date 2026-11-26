@@ -19,6 +19,12 @@ namespace BetterSongSearch.UI {
 
 		public static void ShowFlow() => ShowFlow(false);
 		public static void ShowFlow(bool immediately) {
+#if LEGATO_BEFORE_MULTIPLAYER
+			ShowFlow(immediately, (_, _) => {
+				var main = BeatSaberUI.MainFlowCoordinator;
+				main.PresentFlowCoordinatorOrAskForTutorial(main._soloFreePlayFlowCoordinator);
+			});
+#else
 			var goToSongSelect =
 				(GameObject.Find("SoloButton") ?? GameObject.Find("Wrapper/BeatmapWithModifiers/BeatmapSelection/EditButton"))
 				?.GetComponent<NoTransitionsButton>()?.onClick;
@@ -29,6 +35,7 @@ namespace BetterSongSearch.UI {
 					goToSongSelect.Invoke();
 				}
 			);
+#endif
 		}
 		public static void ShowFlow(bool immediately, MapPlayDelegate playSongCallback = null) {
 			Manager.playSongCallback = playSongCallback;

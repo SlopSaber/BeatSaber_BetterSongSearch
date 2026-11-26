@@ -39,7 +39,9 @@ namespace BetterSongSearch.UI {
 
 		public static readonly FilterOptions currentFilter = new FilterOptions();
 
+#if !LEGATO_BEFORE_MULTIPLAYER
 		[UIComponent("filterbarContainer")] Transform filterbarContainer = null;
+#endif
 		//[UIComponent("modsRequirementDropdown")] DropdownWithTableView _modsRequirementDropdown = null;
 
 		IEnumerator FixupScrollpanel() {
@@ -81,13 +83,13 @@ namespace BetterSongSearch.UI {
 				.GetComponent<DropdownWithTableView>()
 				._modalView;
 
-			foreach(var l in GetComponentsInChildren<CurvedTextMeshPro>().Where(x => x.gameObject.name == "Title"))
+			foreach(var l in GetComponentsInChildren<TextMeshProUGUI>().Where(x => x.gameObject.name == "Title"))
                 Legato.Unity.TextWrapping.Set(l, false);
 				
 
 			((RectTransform)m.transform).pivot = new Vector2(0.5f, 0.3f);
 
-			// This is garbage
+#if !LEGATO_BEFORE_MULTIPLAYER
 			foreach(var x in GetComponentsInChildren<Backgroundable>().Select(x => x.GetComponent<ImageView>())) {
 				if(!x || x.color0 != Color.white || x.sprite.name != "RoundRect10")
 					continue;
@@ -100,6 +102,7 @@ namespace BetterSongSearch.UI {
 
 			foreach(var x in filterbarContainer.GetComponentsInChildren<ImageView>().Where(x => x.gameObject.name == "Underline"))
 				x.SetImageAsync("#RoundRect10BorderFade");
+#endif
 		}
 
 		internal void ClearFilters() => SetFilter();
@@ -150,7 +153,7 @@ namespace BetterSongSearch.UI {
 			if(includedGenres?.Count > 0 || excludedGenres?.Count > 0)
 				genrefilter = $"{includedGenres?.Count ?? 0} Incl., {excludedGenres?.Count ?? 0} Excl.";
 
-			currentFilter.genrePickButton.GetComponentInChildren<CurvedTextMeshPro>().text = genrefilter;
+			currentFilter.genrePickButton.GetComponentInChildren<TextMeshProUGUI>().text = genrefilter;
 
 			FilterOptions.UpdateData();
 		}
@@ -299,7 +302,7 @@ namespace BetterSongSearch.UI {
 		#endregion
 
 
-		[UIComponent("sponsorsText")] CurvedTextMeshPro sponsorsText = null;
+		[UIComponent("sponsorsText")] TextMeshProUGUI sponsorsText = null;
 		void OpenSponsorsLink() => Process.Start("https://github.com/sponsors/kinsi55");
 		static Task<string> sponsorTextTask;
 		static async Task<string> FetchSponsors() {

@@ -30,6 +30,7 @@ namespace BetterSongSearch.UI.SplitViews {
 			}
 		}
 
+#if !LEGATO_BEFORE_MULTIPLAYER
 		[UIAction("#post-parse")]
 		void Parsed() {
 			FilterPresets.Init();
@@ -37,6 +38,7 @@ namespace BetterSongSearch.UI.SplitViews {
 			// BSML / HMUI my beloved
 			newPresetName.ModalKeyboard.ModalView._animateParentCanvas = false;
 		}
+#endif
 
 
 		[UIComponent("loadButton")] readonly NoTransitionsButton loadButton = null;

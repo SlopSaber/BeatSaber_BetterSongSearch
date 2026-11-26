@@ -7,6 +7,10 @@ namespace BetterSongSearch.HarmonyPatches {
 	static class ReturnToBSS {
 		public static bool returnTobss = false;
 		static void Prefix(FlowCoordinator flowCoordinator, ref bool immediately) {
+#if LEGATO_BEFORE_MULTIPLAYER
+			if(flowCoordinator is SoloFreePlayFlowCoordinator)
+				LegacySearchSelection.Clear();
+#endif
 			if(!returnTobss)
 				return;
 

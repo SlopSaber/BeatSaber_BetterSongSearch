@@ -85,7 +85,13 @@ namespace BetterSongSearch.UI {
 			}
 		}
 
+#if LEGATO_HMUI_ACTIVATION_ENUMS
+		public async override void DidActivate(bool firstActivation, ActivationType activationType) {
+			if(activationType != ActivationType.AddedToHierarchy)
+				return;
+#else
 		public async override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling) {
+#endif
 			instance = this;
 			isClosing = false;
 
@@ -134,7 +140,11 @@ namespace BetterSongSearch.UI {
 			};
 
 			if(firstActivation) {
+#if LEGATO_HMUI_ACTIVATION_ENUMS
+				title = "Better Song Search";
+#else
 				SetTitle("Better Song Search");
+#endif
 
 				showBackButton = true;
 
@@ -182,6 +192,8 @@ namespace BetterSongSearch.UI {
 		}
 
 		public static void ConfirmCancelCallback(bool doCancel = true) {
+			var confirm = cancelConfirmCallback;
+			cancelConfirmCallback = null;
 			if(doCancel) {
 				foreach(var x in downloadHistoryView.downloadList) {
 					if(!x.isDownloading && !x.isQueued)
@@ -191,11 +203,9 @@ namespace BetterSongSearch.UI {
 					x.status = DownloadHistoryEntry.DownloadStatus.Failed;
 				}
 				closeCancelSource?.Cancel();
-
-				cancelConfirmCallback?.Invoke();
+				closeCancelSource = new CancellationTokenSource();
+				confirm?.Invoke();
 			}
-
-			cancelConfirmCallback = null;
 		}
 
 		/// <summary>
@@ -203,11 +213,11 @@ namespace BetterSongSearch.UI {
 		/// </summary>
 		/// <param name="immediately">True = Close immediately without transition</param>
 		/// <param name="downloadAbortConfim">True = Confirm closing if there is pending downloads</param>
-		public static void Close(bool immediately = false, bool downloadAbortConfim = true) {
+		public static void Close(bool immediately = false, bool downloadAbortConfim = true, Action onClosed = null) {
 			if(instance == null || !instance.isActivated)
 				return;
 
-			if(downloadAbortConfim && ConfirmCancelOfPending(() => Close(immediately, false)))
+			if(downloadAbortConfim && ConfirmCancelOfPending(() => Close(immediately, false, onClosed)))
 				return;
 
 			cancelConfirmCallback = null;
@@ -229,8 +239,8 @@ namespace BetterSongSearch.UI {
 			if(downloadHistoryView.hasUnloadedDownloads)
 				SongCore.Loader.Instance.RefreshSongs(false);
 
-			Manager._parentFlow.DismissFlowCoordinator(instance, () => {
-				lastVisibleTableRowIdx = songListView.songList.GetVisibleCellsIdRange().Item1;
+			Action finished = () => {
+				lastVisibleTableRowIdx = BSMLStuff.FirstVisibleRow(songListView.songList);
 				songsList = null;
 				filteredSongsListPreallocatedArray = null;
 				searchedSongsListPreallocatedArray = null;
@@ -246,7 +256,13 @@ namespace BetterSongSearch.UI {
 				assetLoader = null;
 
 				instance = null;
-			}, ViewController.AnimationDirection.Horizontal, immediately);
+				onClosed?.Invoke();
+			};
+#if LEGATO_HMUI_ACTIVATION_ENUMS
+			Manager._parentFlow.DismissFlowCoordinator(instance, finished, immediately);
+#else
+			Manager._parentFlow.DismissFlowCoordinator(instance, finished, ViewController.AnimationDirection.Horizontal, immediately);
+#endif
 		}
 
 		public override void BackButtonWasPressed(ViewController topViewController) => Close();

@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using static BetterSongSearch.Util.SongSearchSong;
@@ -21,7 +22,8 @@ namespace BetterSongSearch.UI {
 		static internal IList<SongSearchSong> filteredSongsList = null;
 		static internal IList<SongSearchSong> searchedSongsList = null;
 
-		[UIComponent("searchInProgress")] readonly ImageView searchInProgress = null;
+		[UIObject("searchInProgress")] readonly GameObject searchInProgress = null;
+		[UIValue("native-scrollbar")] static string NativeScrollbar => BSMLStuff.NativeScrollbar ? "true" : "false";
 
 		[UIParams] readonly BSMLParserParams parserParams = null;
 
@@ -39,14 +41,14 @@ namespace BetterSongSearch.UI {
 			searchRevision++;
 			searchSource?.Cancel();
 			if(searchInProgress != null)
-				searchInProgress.gameObject.SetActive(true);
+				searchInProgress.SetActive(true);
 			StartCoroutine(limitedUpdateSearchedSongsList.CallNextFrame());
 		}
 		public void CancelSearch() {
 			searchRevision++;
 			searchSource?.Cancel();
 			if(searchInProgress != null)
-				searchInProgress.gameObject.SetActive(false);
+				searchInProgress.SetActive(false);
 		}
 
 		public async void _UpdateSearchedSongsList() {
@@ -54,11 +56,11 @@ namespace BetterSongSearch.UI {
 				return;
 			var revision = searchRevision;
 			var input = filteredSongsList;
-			var query = songSearchInput?.text ?? string.Empty;
+			var query = SearchText;
 			var sortMode = sortModes[selectedSortMode];
 			if(input == null || songListData == null) {
 				if(revision == searchRevision && searchInProgress != null)
-					searchInProgress.gameObject.SetActive(false);
+					searchInProgress.SetActive(false);
 				return;
 			}
 
@@ -87,16 +89,18 @@ namespace BetterSongSearch.UI {
 				searchedSongsList = new ArraySegment<SongSearchSong>(BSSFlowCoordinator.searchedSongsListPreallocatedArray, 0, sorted.Length);
 
 				songList.ReloadData();
+#if !LEGATO_BEFORE_MULTIPLAYER
 				if(songSearchPlaceholder != null)
 					songSearchPlaceholder.text = BSSFlowCoordinator.songsList.Length == input.Count
 						? "Search by Song, Key, Mapper.."
 						: $"Search {searchedSongsList.Count} songs";
+#endif
 
 				if(selectedSongView.selectedSong == null) {
 					selectedSongView.SetSelectedSong(searchedSongsList.FirstOrDefault(), true);
 				} else {
 					if(wasEmpty)
-						songList.ScrollToCellWithIdx(BSSFlowCoordinator.lastVisibleTableRowIdx, TableView.ScrollPositionType.Beginning, false);
+						BSMLStuff.ScrollToRow(songList, BSSFlowCoordinator.lastVisibleTableRowIdx);
 					songList.ClearSelection();
 				}
 			} catch(OperationCanceledException) when(token.IsCancellationRequested) {
@@ -108,7 +112,7 @@ namespace BetterSongSearch.UI {
 					searchSource = null;
 				source.Dispose();
 				if(revision == searchRevision && searchInProgress != null)
-					searchInProgress.gameObject.SetActive(false);
+					searchInProgress.SetActive(false);
 			}
 		}
 		[UIAction("UpdateDataAndFilters")] void UpdateDataAndFilters(object _) => StartCoroutine(FilterView.limitedUpdateData.CallNextFrame());
@@ -133,15 +137,38 @@ namespace BetterSongSearch.UI {
 		[UIComponent("songList")] public CustomListTableData songListData = null;
 		public TableView songList => songListData?.TableView;
 		[UIComponent("searchBoxContainer")] private VerticalLayoutGroup _searchBoxContainer = null;
-		[UIComponent("scrollBarContainer")] private VerticalLayoutGroup _scrollBarContainer = null;
+#if LEGATO_BEFORE_MULTIPLAYER
+		string legacyQuery = string.Empty;
 
-		internal InputFieldView songSearchInput { get; private set; } = null;
-		CurvedTextMeshPro songSearchPlaceholder = null;
+		[UIValue("search-query")]
+		internal string SearchText {
+			get => legacyQuery;
+			set {
+				value = value ?? string.Empty;
+				if(legacyQuery == value)
+					return;
+
+				legacyQuery = value;
+				UpdateSearchedSongsList();
+			}
+		}
+#else
+		[UIComponent("scrollBarContainer")] private VerticalLayoutGroup _scrollBarContainer = null;
+		InputFieldView songSearchInput = null;
+		TextMeshProUGUI songSearchPlaceholder = null;
+
+		internal string SearchText => songSearchInput?.text ?? string.Empty;
 
 		[UIComponent("sortDropdown")] private DropdownWithTableView _sortDropdown = null;
+#endif
 
 		[UIAction("#post-parse")]
 		void Parsed() {
+#if LEGATO_BEFORE_MULTIPLAYER
+			var markup = BeatSaberMarkupLanguage.Utilities.GetResourceContent(typeof(SongListController).Assembly, "BetterSongSearch.UI.Views.LegacySearchInput.bsml");
+			BeatSaberMarkupLanguage.BSMLParser.Instance.Parse(markup, _searchBoxContainer.gameObject, this);
+			songList.dataSource = this;
+#else
 			// Yoink the basegame song filter box for this
 			var searchBox = Resources.FindObjectsOfTypeAll<InputFieldView>().FirstOrDefault(x => x.gameObject.name == "SearchInputField")?.gameObject;
 
@@ -149,7 +176,7 @@ namespace BetterSongSearch.UI {
 				var newSearchBox = Instantiate(searchBox, _searchBoxContainer.transform, false);
 				songSearchInput = newSearchBox.GetComponent<InputFieldView>();
 				songSearchInput.text = string.Empty;
-				songSearchPlaceholder = newSearchBox.transform.Find("PlaceholderText")?.GetComponent<CurvedTextMeshPro>();
+				songSearchPlaceholder = newSearchBox.transform.Find("PlaceholderText")?.GetComponent<TextMeshProUGUI>();
 
 				songSearchInput._keyboardPositionOffset = new Vector3(-15, -36);
 
@@ -179,6 +206,7 @@ namespace BetterSongSearch.UI {
 
 			var m = _sortDropdown._modalView;
 			((RectTransform)m.transform).pivot = new Vector2(0.5f, 0.83f + (c * 0.011f));
+#endif
 
 			if(searchedSongsList == null)
 				_UpdateSearchedSongsList();

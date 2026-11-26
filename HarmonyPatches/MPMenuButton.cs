@@ -5,6 +5,7 @@ using System.Linq;
 using UnityEngine;
 
 namespace BetterSongSearch.HarmonyPatches {
+#if !LEGATO_BEFORE_MULTIPLAYER
 	[HarmonyPatch(typeof(GameplaySetupViewController), nameof(GameplaySetupViewController.RefreshContent))]
 	static class MPMenuButton {
 		static GameObject button = null;
@@ -36,4 +37,5 @@ namespace BetterSongSearch.HarmonyPatches {
 			} catch { }
 		}
 	}
+#endif
 }

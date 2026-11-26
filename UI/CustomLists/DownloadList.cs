@@ -4,6 +4,7 @@ using HMUI;
 using System.Reflection;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using static BetterSongSearch.UI.DownloadHistoryView;
 using static BetterSongSearch.UI.DownloadHistoryView.DownloadHistoryEntry;
 
@@ -53,8 +54,8 @@ namespace BetterSongSearch.UI.CustomLists {
 		public override void WasPreparedForReuse() => entry.UpdateProgressHandler = null;
 
 
-		[UIComponent("bgContainer")] ImageView bg = null;
-		[UIComponent("bgProgress")] ImageView bgProgress = null;
+		[UIComponent("bgContainer")] Graphic bg = null;
+		[UIComponent("bgProgress")] Graphic bgProgress = null;
 		[UIAction("refresh-visuals")]
 		public void RefreshBgState() {
 			bg.color = new Color(0, 0, 0, highlighted ? 0.8f : 0.45f);
