@@ -136,7 +136,14 @@ namespace BetterSongSearch.UI {
 
 		[UIComponent("songList")] public CustomListTableData songListData = null;
 		public TableView songList => songListData?.TableView;
-		[UIComponent("searchBoxContainer")] private VerticalLayoutGroup _searchBoxContainer = null;
+		[UIValue("legacy-search-input")]
+		bool LegacySearchInput =>
+#if LEGATO_BEFORE_MULTIPLAYER
+			true;
+#else
+			false;
+#endif
+
 #if LEGATO_BEFORE_MULTIPLAYER
 		string legacyQuery = string.Empty;
 
@@ -153,6 +160,7 @@ namespace BetterSongSearch.UI {
 			}
 		}
 #else
+		[UIComponent("searchBoxContainer")] private VerticalLayoutGroup _searchBoxContainer = null;
 		[UIComponent("scrollBarContainer")] private VerticalLayoutGroup _scrollBarContainer = null;
 		InputFieldView songSearchInput = null;
 		TextMeshProUGUI songSearchPlaceholder = null;
@@ -165,8 +173,6 @@ namespace BetterSongSearch.UI {
 		[UIAction("#post-parse")]
 		void Parsed() {
 #if LEGATO_BEFORE_MULTIPLAYER
-			var markup = BeatSaberMarkupLanguage.Utilities.GetResourceContent(typeof(SongListController).Assembly, "BetterSongSearch.UI.Views.LegacySearchInput.bsml");
-			BeatSaberMarkupLanguage.BSMLParser.Instance.Parse(markup, _searchBoxContainer.gameObject, this);
 			songList.dataSource = this;
 #else
 			// Yoink the basegame song filter box for this

@@ -187,7 +187,6 @@
     <EmbeddedResource Include="UI\Views\DownloadHistory.bsml" />
     <EmbeddedResource Include="UI\Views\FilterView.bsml" />
     <EmbeddedResource Include="UI\Views\SongList.bsml" />
-    <EmbeddedResource Include="UI\Views\LegacySearchInput.bsml" Condition="'$(LegatoTargetVersion)' == '1.11.1'" />
   </ItemGroup>
 
   <ItemGroup>
